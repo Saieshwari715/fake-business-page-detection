@@ -154,28 +154,32 @@ if st.button("Check Authenticity"):
         st.pyplot(fig)
 
     # -------------------------------
-    # 🔑 Key Factors
+    # 🔑 Key Factors (ML-Based)
     # -------------------------------
     st.subheader("Key Factors Influencing Prediction")
 
-    factors = []
+    feature_names = [
+        "Followers",
+        "Following",
+        "Follow Ratio",
+        "Posts",
+        "Account Age",
+        "Verified",
+        "Platform"
+    ]
 
-    if followers < 100:
-        factors.append("Low Followers")
-    if follow_ratio < 0.5:
-        factors.append("Low Follow Ratio")
-    if posts < 10:
-        factors.append("Low Posts")
-    if age < 30:
-        factors.append("New Account")
-    if verified_val == 0:
-        factors.append("Not Verified")
+    importances = model.feature_importances_
 
-    if factors:
-        for f in factors:
-            st.markdown(f"<div class='factor-card'>⚠️ {f}</div>", unsafe_allow_html=True)
-    else:
-        st.markdown("<div class='factor-card'>✅ Strong profile, no major risk factors</div>", unsafe_allow_html=True)
+    feature_impact = list(zip(feature_names, importances))
+    feature_impact.sort(key=lambda x: x[1], reverse=True)
+
+    top_features = feature_impact[:3]
+
+    for f, imp in top_features:
+        st.markdown(
+            f"<div class='factor-card'>🔍 {f} (Impact: {imp:.2f})</div>",
+            unsafe_allow_html=True
+        )
 
     # -------------------------------
     # 📄 Download Report
@@ -183,7 +187,7 @@ if st.button("Check Authenticity"):
     report = f"""
 Prediction: {label}
 Confidence: {prob*100:.2f}%
-Factors: {', '.join(factors)}
+Factors: {', '.join([f for f, _ in top_features])}
 """
     st.download_button("Download Report", report, file_name="report.txt")
 
